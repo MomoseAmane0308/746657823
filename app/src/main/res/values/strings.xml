@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">VPN Sentinel</string>
+    <string name="widget_suspicious_name">Активное подозрительное</string>
+    <string name="widget_blacklist_name">Контроль Чёрного списка</string>
+    <string name="widget_suspicious_desc">Показывает активное подозрительное приложение и счётчик обращений к заблокированным доменам</string>
+    <string name="widget_blacklist_desc">Заранее подсвечивает запущенные приложения из чёрного списка (Яндекс, ВК, MAX), чтобы не потерять VPN-сервер</string>
+</resources>

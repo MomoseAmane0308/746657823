@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <uses-permission
+        android:name="android.permission.QUERY_ALL_PACKAGES"
+        tools:ignore="QueryAllPackagesPermission" />
+
+    <application
+        android:name=".VpnSentinelApp"
+        android:allowBackup="true"
+        android:icon="@drawable/ic_sentinel_launcher"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_sentinel_launcher"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.VpnSentinel">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/Theme.VpnSentinel">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Локальный VPN-инспектор (DNS/SNI + блокировка IP без root) -->
+        <service
+            android:name=".monitor.SentinelVpnService"
+            android:exported="false"
+            android:permission="android.permission.BIND_VPN_SERVICE">
+            <intent-filter>
+                <action android:name="android.net.VpnService" />
+            </intent-filter>
+        </service>
+
+        <!-- Фоновый наблюдатель активных приложений (работает параллельно с внешним VPN) -->
+        <service
+            android:name=".monitor.MonitorForegroundService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Network and foreground app security monitoring" />
+        </service>
+
+        <!-- Виджет 1: Активное подозрительное приложение -->
+        <receiver
+            android:name=".widget.SuspiciousActiveWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_suspicious_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.vpnsentinel.app.ACTION_REFRESH_WIDGETS" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_suspicious_info" />
+        </receiver>
+
+        <!-- Виджет 2: Подсветка запущенных приложений из чёрного списка -->
+        <receiver
+            android:name=".widget.BlacklistAlertWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_blacklist_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.vpnsentinel.app.ACTION_REFRESH_WIDGETS" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_blacklist_info" />
+        </receiver>
+
+    </application>
+</manifest>
